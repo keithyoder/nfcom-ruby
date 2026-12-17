@@ -6,7 +6,6 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'base64'
-gem 'css_parser', '~> 1.22'
 gem 'matrix'
 gem 'parallel', '< 2.0'
 gem 'pry', '~> 0.14'

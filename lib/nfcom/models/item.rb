@@ -94,6 +94,10 @@ module Nfcom
                     :valor_desconto, :valor_outras_despesas,
                     :cfop, :codigo_beneficio_fiscal
 
+      # IBS/CBS no Simples Nacional. Informados por quem chama: CST, cClassTrib e
+      # alíquotas efetivas (percentual) do IBS e da CBS.
+      attr_accessor :cst_ibscbs, :c_class_trib, :p_ibs_sn, :p_cbs_sn
+
       attr_reader :classe_consumo, :unidade
 
       def classe_consumo=(value)
@@ -347,6 +351,15 @@ module Nfcom
 
       def valor_liquido
         valor_total.to_f
+      end
+
+      # Base: valor total do item (já com desconto e outras despesas)
+      def valor_ibs_sn
+        Tributacao::SimplesNacional.calcular_valor(valor_total, p_ibs_sn)
+      end
+
+      def valor_cbs_sn
+        Tributacao::SimplesNacional.calcular_valor(valor_total, p_cbs_sn)
       end
     end
   end

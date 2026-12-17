@@ -19,6 +19,10 @@ Biblioteca Ruby para emissão de NF-COM (Nota Fiscal de Comunicação) modelo 62
 - ✅ Verificação de status da SEFAZ
 - ✅ Inutilização de numeração
 
+## Requisitos
+
+Ruby 3.3 ou superior.
+
 ## Instalação
 
 Adicione ao seu Gemfile:
@@ -212,6 +216,34 @@ if resultado[:inutilizada]
   puts "✓ Numeração inutilizada"
   puts "Protocolo: #{resultado[:protocolo]}"
 end
+```
+
+## Simples Nacional: IBS e CBS (a partir de 2027)
+
+Para emitentes com `regime_tributario: :simples_nacional` (CRT 1) sem regime regular, notas com `data_emissao` a partir de 01/01/2027 são geradas com `ICMSSN` e `gTribSN` (NT 2026.005). Cada item precisa informar:
+
+```ruby
+nota.add_item(
+  # ... demais campos do item
+  cst_ibscbs: cst,           # 3 dígitos
+  c_class_trib: c_class_trib, # 6 dígitos
+  p_ibs_sn: aliquota_ibs,    # alíquota efetiva do IBS no Simples (%)
+  p_cbs_sn: aliquota_cbs     # alíquota efetiva da CBS no Simples (%)
+)
+```
+
+Os códigos e as alíquotas devem ser definidos com o seu contador; a gem não tem valores padrão. O valor de cada tributo é calculado sobre o valor total do item (já com desconto e outras despesas).
+
+Limitações:
+
+- O DANFE-COM ainda não exibe IBS e CBS; os valores constam apenas no XML.
+- O regime regular (grupo `gIBSCBS`), inclusive para CRT 2 e 3, não é suportado.
+
+Para testar em homologação antes de 2027:
+
+```ruby
+config.ambiente = :homologacao
+config.data_inicio_ibscbs_homologacao = Date.new(2026, 12, 1)
 ```
 
 ## Ambiente de Homologação

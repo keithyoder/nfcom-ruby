@@ -35,6 +35,11 @@ module Nfcom
     attr_accessor :logger
     attr_reader :log_level
 
+    # Somente homologação: antecipa a data de início do IBS/CBS no Simples Nacional,
+    # para testar o novo leiaute antes de 2027. Ignorada em produção.
+    # @return [Date, nil]
+    attr_accessor :data_inicio_ibscbs_homologacao
+
     # Retry
     attr_accessor :max_tentativas, :tempo_espera_retry
 
@@ -65,6 +70,13 @@ module Nfcom
 
     def producao?
       ambiente == :producao
+    end
+
+    # Data de emissão a partir da qual valem as regras de IBS/CBS do Simples Nacional
+    def data_inicio_ibscbs
+      return data_inicio_ibscbs_homologacao || Tributacao::SimplesNacional::INICIO if homologacao?
+
+      Tributacao::SimplesNacional::INICIO
     end
 
     def desabilitar_logs

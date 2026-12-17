@@ -13,6 +13,9 @@ require_relative 'nfcom/utils/helpers'
 require_relative 'nfcom/utils/response_decompressor'
 require_relative 'nfcom/utils/xml_authorized'
 
+# Tributação
+require_relative 'nfcom/tributacao/simples_nacional'
+
 # Models
 require_relative 'nfcom/models/nota'
 require_relative 'nfcom/models/emitente'
