@@ -234,6 +234,11 @@ nota.add_item(
 
 Os códigos e as alíquotas devem ser definidos com o seu contador; a gem não tem valores padrão. O valor de cada tributo é calculado sobre o valor total do item (já com desconto e outras despesas).
 
+Limitações:
+
+- O DANFE-COM ainda não exibe IBS e CBS; os valores constam apenas no XML.
+- O regime regular (grupo `gIBSCBS`), inclusive para CRT 2 e 3, não é suportado.
+
 Para testar em homologação antes de 2027:
 
 ```ruby
