@@ -59,7 +59,8 @@ module Nfcom
       include Utils::Helpers
 
       attr_accessor :cnpj, :razao_social, :nome_fantasia, :inscricao_estadual,
-                    :inscricao_municipal, :cnae, :regime_tributario, :endereco
+                    :inscricao_municipal, :cnae, :regime_tributario, :endereco,
+                    :tp_regime_ibscbs
 
       # Códigos de Regime Tributário (CRT)
       REGIME_TRIBUTARIO = {
@@ -98,6 +99,8 @@ module Nfcom
         errors << 'Razão social é obrigatória' if razao_social.to_s.strip.empty?
         errors << 'Inscrição estadual é obrigatória' if inscricao_estadual.to_s.strip.empty?
         errors.concat(endereco.erros.map { |e| "Endereço: #{e}" }) unless endereco.valido?
+        # Todos os valores de tpRegimeIBSCBS exigem o grupo gIBSCBS, ainda não implementado
+        errors << 'tpRegimeIBSCBS (regime regular ou opção pendente) não é suportado' unless tp_regime_ibscbs.nil?
         errors
       end
     end

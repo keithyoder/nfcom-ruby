@@ -13,7 +13,7 @@ module Nfcom
     def autorizar(nota) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
       validar_configuracao!
 
-      raise Errors::ValidationError, nota.erros.join(', ') unless nota.valida?
+      raise Errors::ValidationError, nota.erros(configuration).join(', ') unless nota.valida?(configuration)
 
       # Gera chave de acesso
       nota.gerar_chave_acesso

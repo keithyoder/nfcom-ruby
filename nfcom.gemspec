@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
                      'de serviços de comunicação e telecomunicação'
   spec.homepage = 'https://github.com/keithyoder/nfcom-ruby'
   spec.license = 'MIT'
-  spec.required_ruby_version = '>= 2.7', '< 4.0'
+  spec.required_ruby_version = '>= 3.3', '< 4.0'
 
   spec.metadata['homepage_uri'] = spec.homepage
   spec.metadata['source_code_uri'] = 'https://github.com/keithyoder/nfcom-ruby'
@@ -32,7 +32,11 @@ Gem::Specification.new do |spec|
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'nokogiri', '>= 1.19.3', '< 2.0'
+  # addressable e css_parser são dependências indiretas (prawn-svg), declaradas
+  # aqui para impedir a instalação de versões com vulnerabilidades conhecidas.
+  spec.add_dependency 'addressable', '>= 2.10.0', '< 3.0'
+  spec.add_dependency 'css_parser', '>= 3.3.0', '< 4.0'
+  spec.add_dependency 'nokogiri', '>= 1.19.5', '< 2.0'
   spec.add_dependency 'openssl', '>= 2.0', '< 5.0'
   spec.add_dependency 'prawn', '>= 2.4', '< 3.0'
   spec.add_dependency 'prawn-qrcode', '>= 0.3', '< 1.0'

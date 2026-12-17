@@ -85,3 +85,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adicionadas specs de modelo para `Emitente` e `Destinatario`
 - Adicionada spec do builder `DanfeCom` com XML de fixture sintético
 - Removido `response_parser_spec.rb`
+
+## [0.2.0] - 2026-12-17
+
+### Added
+- IBS e CBS para optantes do Simples Nacional sem regime regular (CRT 1), em notas emitidas a partir de 01/01/2027 (NT 2026.005 v1.01 e Resolução CGSN nº 196/2026)
+  - `ICMSSN` no lugar de `ICMS00`
+  - `IBSCBS` com `gTribSN` (`gIBSSN` e `gCBSSN`) por item, `IBSCBSTot` e `vTotDFe` nos totais
+  - Novos atributos do item: `cst_ibscbs`, `c_class_trib`, `p_ibs_sn` e `p_cbs_sn`
+- `Configuration#data_inicio_ibscbs_homologacao` para testar o novo leiaute antes de 2027 (ignorada em produção)
+
+### Changed
+- **Incompatível:** Ruby mínimo passa a ser 3.3 (exigido pelas versões corrigidas do `css_parser`)
+- **Incompatível:** a partir de 2027, notas de CRT 1 sem os dados de IBS/CBS são rejeitadas pela validação
+- `Nota#valida?` e `Nota#erros` aceitam a configuração como argumento opcional
+
+### Security
+- `addressable` >= 2.10.0, `css_parser` >= 3.3.0 e `nokogiri` >= 1.19.5
+- Removida a exceção do CVE-2026-53727 no `.bundler-audit.yml`
+
+### Não suportado
+- `tpRegimeIBSCBS` e o grupo `gIBSCBS` (regime regular, opção pendente, CRT 2 e 3)

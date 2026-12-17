@@ -306,11 +306,11 @@ module Nfcom
         FINALIDADE[finalidade] || FINALIDADE[:normal]
       end
 
-      def valida?
-        erros.empty?
+      def valida?(configuration = Nfcom.configuration)
+        erros(configuration).empty?
       end
 
-      def erros # rubocop:disable Metrics/MethodLength
+      def erros(configuration = Nfcom.configuration) # rubocop:disable Metrics/MethodLength
         errors = []
         errors << 'Série é obrigatória' if serie.nil?
         errors << 'Número é obrigatório' if numero.nil?
@@ -360,6 +360,8 @@ module Nfcom
           end
         end
 
+        errors.concat(erros_simples_nacional(configuration))
+
         errors
       end
 
@@ -378,6 +380,14 @@ module Nfcom
       end
 
       private
+
+      def erros_simples_nacional(configuration)
+        return [] unless Tributacao::SimplesNacional.aplicavel?(self, configuration)
+
+        itens.each_with_index.flat_map do |item, i|
+          Tributacao::SimplesNacional.erros_item(item).map { |e| "Item #{i + 1}: #{e}" }
+        end
+      end
 
       def calcular_digito_verificador(chave)
         # MÃ³dulo 11

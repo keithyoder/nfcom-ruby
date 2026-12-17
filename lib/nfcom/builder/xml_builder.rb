@@ -250,7 +250,9 @@ module Nfcom
       end
 
       # Gera os impostos do item (tag imposto)
-      def gerar_impostos_item(xml, _item)
+      def gerar_impostos_item(xml, item)
+        return gerar_impostos_simples_nacional(xml, item) if simples_nacional?
+
         xml.imposto do
           # ICMS00 - Tributação normal do ICMS
           # Para ISPs normalmente BC=0 (serviço isento ou não tributado)
@@ -279,6 +281,67 @@ module Nfcom
 
           # FUST - Fundo de Universalização dos Serviços de Telecomunicações (se aplicável)
           # FUNTTEL - Fundo para o Desenvolvimento Tecnológico (se aplicável)
+        end
+      end
+
+      def simples_nacional?
+        Tributacao::SimplesNacional.aplicavel?(nota, configuration)
+      end
+
+      # ICMSSN e IBSCBS/gTribSN para optante do Simples sem regime regular
+      def gerar_impostos_simples_nacional(xml, item)
+        erros = Tributacao::SimplesNacional.erros_item(item)
+        raise Errors::ValidationError, "Item #{item.numero_item}: #{erros.join(', ')}" if erros.any?
+
+        xml.imposto do
+          xml.ICMSSN do
+            xml.CST '90'
+            xml.indSN 1
+          end
+
+          xml.IBSCBS do
+            xml.CST item.cst_ibscbs
+            xml.cClassTrib item.c_class_trib
+            gerar_trib_sn(xml, item)
+          end
+        end
+      end
+
+      def gerar_trib_sn(xml, item)
+        xml.gTribSN do
+          xml.gIBSSN do
+            xml.pIBSSN formatar_decimal(item.p_ibs_sn, 4)
+            xml.vIBSSN formatar_decimal(item.valor_ibs_sn)
+          end
+          xml.gCBSSN do
+            xml.pCBSSN formatar_decimal(item.p_cbs_sn, 4)
+            xml.vCBSSN formatar_decimal(item.valor_cbs_sn)
+          end
+        end
+      end
+
+      # Totais do IBS/CBS. Os grupos do regime regular são obrigatórios no schema
+      # e ficam zerados para o optante do Simples.
+      def gerar_total_ibscbs(xml)
+        xml.IBSCBSTot do
+          xml.vBCIBSCBS '0.00'
+          xml.gIBS do
+            %w[UF Mun].each { |ente| gerar_total_zerado(xml, "gIBS#{ente}", "vIBS#{ente}") }
+            xml.vIBS '0.00'
+          end
+          gerar_total_zerado(xml, 'gCBS', 'vCBS')
+          xml.gTribSN do
+            xml.vIBSSN formatar_decimal(nota.itens.sum(&:valor_ibs_sn))
+            xml.vCBSSN formatar_decimal(nota.itens.sum(&:valor_cbs_sn))
+          end
+        end
+      end
+
+      def gerar_total_zerado(xml, grupo, campo_valor)
+        xml.send(grupo) do
+          xml.vDif '0.00'
+          xml.vDevTrib '0.00'
+          xml.send(campo_valor, '0.00')
         end
       end
 
@@ -316,6 +379,12 @@ module Nfcom
 
           # Valor total da NFCom (deve ser o último campo)
           xml.vNF formatar_decimal(nota.total.valor_total)
+
+          if simples_nacional?
+            gerar_total_ibscbs(xml)
+            # IBS/CBS do Simples não somam no total do documento (NT 2026.004, regra 365)
+            xml.vTotDFe formatar_decimal(nota.total.valor_total)
+          end
         end
       end
 
